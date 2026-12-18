@@ -24,7 +24,8 @@
 - Keep shared, reusable logic in `PCL.Core/`; do not make the core depend on UI or native-platform assemblies.
 - Prefer existing services, dependency injection, and project conventions over adding new abstractions.
 - Do not add package references unless they are necessary. Check an existing package or project reference before introducing another dependency.
-- Never commit credentials, API keys, signing identities, or machine-specific configuration. Do not place secrets in generated metadata or build scripts.
+- Never commit credentials, API keys, signing identities, or machine-specific configuration.
+- Preserve release-time secret injection controlled by `PCL_WRITE_SECRET` and the existing source-generator environment variables. Secret values must come from CI or the local environment, never from tracked source or generated metadata.
 - Run commands from the repository root unless a script or project explicitly states otherwise.
 - Avoid unrelated formatting changes and generated build output.
 
@@ -59,7 +60,8 @@ Use the smallest targeted test that covers the changed behavior. Add or update M
 - Use C# 15 features only where they improve an existing pattern and remain consistent with project conventions.
 - Match the surrounding namespace, naming, and file organization. Existing private helper names often use an underscore prefix.
 - Preserve `AvaloniaUseCompiledBindingsByDefault=true`; use compiled bindings and avoid weakening binding validation unless a clear existing pattern requires it.
-- Keep AXAML markup in `PCL.Launcher/` or `PCL.Core.UI/`, matching the existing control, style, and view structure.
+- Keep UI control, style, and view AXAML markup in `PCL.Launcher/` or `PCL.Core.UI/`, matching the existing control, style, and view structure.
+- Put localized dictionaries in `PCL.Localization/Languages/`; do not place language dictionaries under launcher or UI markup directories.
 - Use `PCL.Core.Test/ArchitectureTest.cs` as an architectural guardrail; if a project reference change is necessary, update the tests and rationale rather than weakening the tests.
 
 ## Tests
@@ -69,6 +71,8 @@ Use the smallest targeted test that covers the changed behavior. Add or update M
 - Use temporary directories for filesystem tests and clean up resources in async `DisposeAsync` paths.
 - Use `TestContext.CancellationToken` for cancellable test work when the surrounding test pattern supports it.
 - Do not assert implementation details when observable behavior is available.
+- Prefer focused unit tests and regression tests for observable behavior and edge cases. Do not add smoke-only tests that merely start a component or repeatedly test framework behavior.
+- Avoid tests with machine-specific assumptions, external network dependencies, nondeterministic timing, or no stable assertion. Use existing integration gates and platform-specific skip patterns instead.
 - Integration tests may be gated or platform-dependent; inspect the existing gate and skip patterns before running or adding one.
 
 ## Source generation and assets
@@ -87,5 +91,5 @@ Use the smallest targeted test that covers the changed behavior. Add or update M
   - Scope.
   - Human review and verification.
 - AI-assisted PR titles must append the model identifier, for example `[ModelName]`.
-- Target `dev` for normal upstream contributions, but this task must target the repository's `Test` branch.
+- For normal contributions to the upstream repository, target `dev`; for a task that explicitly requests changes on this repository's test integration branch, target `Test`.
 - Include the PR summary, related issue, verification, AI disclosure, and checklist from `.github/PULL_REQUEST_TEMPLATE.md`.
